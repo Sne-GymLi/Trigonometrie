@@ -113,12 +113,10 @@ input[type=range] { width: 100%; margin: 0; min-height: 30px; }
 .metric { min-width: 0; overflow-wrap: anywhere; border-radius: 8px; border: 1px solid var(--line); padding: 7px 8px; font-size: .82rem; }
 .metric strong { display: block; color: var(--mint); }
 .questions { display: grid; gap: 10px; }
-.question-list { display: grid; gap: 10px; }
 .task { padding: 15px 16px; }
 .task[data-solved="true"] { border-color: #568e80; }
 fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 legend { padding: 0; width: 100%; font-weight: 720; }
-.task-num { color: var(--gold); margin-right: .25em; font-variant-numeric: tabular-nums; }
 .task fieldset > p { margin-top: 5px; }
 .answer-row { display: flex; flex-wrap: wrap; gap: 7px 10px; align-items: end; margin-top: 10px; }
 .answer-row label { display: grid; gap: 4px; color: var(--muted); font-size: .83rem; }
@@ -204,7 +202,7 @@ footer { border-top: 1px solid #ffffff25; padding-top: 15px; margin-top: 30px; c
       </div>
     </div>
     <div class="facts">
-      <span class="pill">40–60 Minuten</span><span class="pill">Allein oder im Team</span>
+      <span class="pill">40–60 Minuten</span><span class="pill">6 Stationen · 6 Rätsel</span><span class="pill">Allein oder im Team</span>
       <span class="pill">Papier, Stift und Taschenrechner</span>
     </div>
   </section>
@@ -231,10 +229,9 @@ footer { border-top: 1px solid #ffffff25; padding-top: 15px; margin-top: 30px; c
         </section>
         <aside class="panel" id="notebook" aria-labelledby="notebook-title"></aside>
       </div>
-      <section class="questions" aria-labelledby="tasks-title">
-        <h2 id="tasks-title">Knackt die Station</h2>
-        <div id="tasks" class="question-list"></div>
-        <p id="gate" class="small"></p>
+      <section class="questions" aria-labelledby="puzzle-title">
+        <h2 id="puzzle-title">Das Rätsel</h2>
+        <div id="puzzle"></div>
         <p id="reward" class="reward" role="status" hidden></p>
         <div class="actions status-actions"><button id="advance" class="primary" type="button" disabled>Weiter →</button></div>
       </section>
@@ -245,7 +242,7 @@ footer { border-top: 1px solid #ffffff25; padding-top: 15px; margin-top: 30px; c
     <p class="eyebrow">Depot geöffnet</p>
     <h1 id="victory-title" class="display" tabindex="-1">Weihnachten ist gerettet!</h1>
     <p>Der Schlitten hebt ab. Marmaduke übernimmt die Flugaufsicht und schläft drei Sekunden später auf dem letzten Sack ein. Dank eurer Berechnungen kommen die Geschenke rechtzeitig an.</p>
-    <h2>Zum Abschluss · 3–5 Minuten</h2>
+    <h2>Freiwilliger Rückblick · 3–5 Minuten</h2>
     <ul>
       <li>Wählt eine Rechnung aus der Mission. Skizziert das Dreieck und erklärt, warum ihr genau dieses Seitenverhältnis verwendet habt.</li>
       <li>Findet in eurem Alltag eine passende Situation für eine der beiden anderen Winkelfunktionen. Welche Größen müsstet ihr messen?</li>
@@ -278,195 +275,137 @@ footer { border-top: 1px solid #ffffff25; padding-top: 15px; margin-top: 30px; c
 <script>
 'use strict';
 const radians = degrees => degrees * Math.PI / 180;
-const degrees = angle => angle * 180 / Math.PI;
 const format = (number, places) => number.toLocaleString('de-DE', {
   minimumFractionDigits: places, maximumFractionDigits: places
 });
 
-const choice = (title, options, correct, hints, explanation, prompt = '') =>
-  ({ type: 'choice', title, options, correct, hints, explanation, prompt });
-const number = (title, unit, value, places, hints, explanation, prompt = '') =>
-  ({ type: 'number', title, unit, value, places, hints, explanation, prompt });
-
 const stations = [
   {
-    label: 'Das Dreieckslabor', minutes: '7–9 Min.', token: ['Glocke', '3'],
-    story: 'In der Werkstatt steckt die erste Marke im Messbrett. Marmaduke drückt beide Regler gleichzeitig. Findet heraus, was sich beim Vergrößern ändert und woran man die Dreiecke wiedererkennt.',
-    reference: 'Das Messbrett', diagram: 'lab',
-    caption: 'α liegt links. Der rechte Winkel liegt unten rechts. H steht für Hypotenuse, GK für Gegenkathete und AK für Ankathete, jeweils bezogen auf α.',
-    note: 'Stellt α zuerst auf 30°. Zeichnet eine Tabelle mit den Spalten α, Faktor, GK, AK, H und GK/H. Notiert die Werte für Faktor 1 und 2. Stellt anschließend 60° bei Faktor 2 ein und vergleicht alle drei Seitenverhältnisse in der Anzeige.',
-    tasks: [
-      choice('Bei 30° stellt ihr den Faktor von 1 auf 2. Was beobachtet ihr?',
-        ['Jede Länge verdoppelt sich. GK/H bleibt gleich.', 'Jede Länge verdoppelt sich. GK/H verdoppelt sich auch.', 'Nur die Hypotenuse verdoppelt sich.'],
-        0, ['Vergleicht bei gleichem Winkel die drei Längen vor und nach dem Skalieren.', 'Wenn in einem Bruch Zähler und Nenner mit 2 multipliziert werden, ändert sich sein Wert nicht.'],
-        'Bei gleichbleibendem Winkel sind die Dreiecke ähnlich. Die entsprechenden Seitenverhältnisse bleiben gleich.'),
-      number('Stellt 60° ein. Wie groß ist GK/H bei Faktor 2?', '', Math.sin(radians(60)), 2,
-        ['Lest GK und H ab oder schaut auf die Anzeige unter dem Dreieck.', 'Teilt die Gegenkathete durch die Hypotenuse. Beide haben dieselbe Einheit.'],
-        'Bei 60° beträgt das Verhältnis GK/H ungefähr 0,87. Mit dem Winkel ändert sich auch das Verhältnis.'),
-      choice('Welches der drei Verhältnisse wird kleiner, wenn α von 30° auf 60° wächst?',
-        ['GK/H', 'AK/H', 'GK/AK'], 1,
-        ['Lasst den Faktor auf 2. Welche Seite wird kürzer, wenn der Winkel größer wird?', 'Die Hypotenuse bleibt gleich lang. Vergleicht, wie sich AK/H verhält.'],
-        'AK/H sinkt ungefähr von 0,87 auf 0,50. GK/H und GK/AK wachsen in diesem Winkelbereich.'),
-      choice('Bezieht die Seiten jetzt auf den oberen spitzen Winkel. Was ändert sich?',
-        ['Die Hypotenuse wird zur neuen Ankathete.', 'Die Hypotenuse bleibt dieselbe. Gegen- und Ankathete tauschen ihre Rollen.', 'Alle drei Seiten behalten ihre Namen.'],
-        1, ['Zeigt erst auf den rechten Winkel und dann auf die Seite gegenüber.', 'Die bisherige Ankathete liegt dem oberen Winkel gegenüber.'],
-        'Die Hypotenuse liegt immer dem rechten Winkel gegenüber. Die Katheten werden nach ihrer Lage zum betrachteten Winkel benannt.'),
-      choice('Welche Formel passt zur waagerechten Kathete und zur schrägen Seite, bezogen auf α?',
-        ['sin(α) = GK/H', 'tan(α) = GK/AK', 'cos(α) = AK/H'],
-        2, ['Benutzt die Formelkarte. Welche Kathete berührt α?', 'Die waagerechte Kathete ist die Ankathete, die schräge Seite die Hypotenuse.'],
-        'Kosinus ist das Verhältnis der Ankathete zur Hypotenuse.')
-    ]
+    label: 'Der Adventskalender', minutes: '6–8 Min.', token: ['Glocke', '3'],
+    story: 'In der Wichtelwerkstatt hat Marmaduke die Winkelzettel vom Adventskalender gefegt. Hinter einem Türchen steckt die Glockenmarke. Zum Öffnen braucht ihr die beiden passenden Einstellungen für die dreieckigen Schablonen.',
+    reference: 'Die Schablonenwerkstatt', diagram: 'lab',
+    caption: 'α liegt links. H steht für die schräge Hypotenuse, GK für die senkrechte Gegenkathete und AK für die waagerechte Ankathete.',
+    note: 'Probiert die vorgeschlagenen Winkel im Messbrett aus. Vergleicht dabei die Längen und ihre Verhältnisse bei den Faktoren 1 und 2. Notiert, was sich beim Vergrößern ändert.',
+    puzzle: {
+      type: 'choice',
+      title: 'Welches Adventstürchen öffnet sich?',
+      prompt: 'Bei der kleinen Schablone (Faktor 1) soll die senkrechte Seite halb so lang sein wie die schräge Seite. Bei der großen Schablone (Faktor 2) soll die waagerechte Seite halb so lang sein wie die schräge Seite. Auf jedem Türchen steht zuerst der Winkel für die kleine und dann der für die große Schablone.',
+      options: ['Türchen 6 · 60° und 30°', 'Türchen 12 · 30° und 30°', 'Türchen 18 · 30° und 60°', 'Türchen 24 · 60° und 60°'],
+      correct: 2,
+      hints: ['Sucht für die kleine Schablone GK/H = 0,50. Sucht für die große Schablone AK/H = 0,50.', 'Stellt 30° und 60° ein. Die Seitenverhältnisse bleiben beim Wechsel des Faktors gleich.'],
+      explanation: 'Bei 30° ist GK/H = 0,50, bei 60° ist AK/H = 0,50. Darum öffnet sich Türchen 18. Das Vergrößern ändert die Längen, aber die Seitenverhältnisse bleiben gleich.'
+    }
   },
   {
-    label: 'Die Leiter', minutes: '7–9 Min.', token: ['Stern', '6'],
-    story: 'Am Backhaus baumelt der Schlüsselstern an einem Haken. Marmaduke steht schon an der Leiter und guckt sehr beschäftigt. Hochklettern überlässt er euch und dem Taschenrechner.',
-    reference: 'Leiter am Backhaus', diagram: 'triangle',
-    drawing: { angle: '32°', horizontal: 'Boden', vertical: 'Höhe', hypotenuse: '6,40 m' },
-    caption: 'Die Leiter steht unter 32° zum waagerechten Boden. Die senkrechte Wand bildet den rechten Winkel mit dem Boden. Skizze schematisch.',
-    note: 'Markiert den Winkel in einer eigenen Skizze. Schreibt für beide Rechnungen zuerst die Gleichung und formt sie nach der gesuchten Länge um.',
-    tasks: [
-      choice('Welche Winkelfunktion verbindet Leiterlänge und senkrechte Höhe?',
-        ['Kosinus', 'Sinus', 'Tangens'],
-        1, ['Die Leiter ist die schräge Seite gegenüber dem rechten Winkel.', 'Die Höhe liegt dem 32°-Winkel gegenüber. Gesucht ist das Verhältnis GK/H.'],
-        'Der Sinus verknüpft Gegenkathete und Hypotenuse.'),
-      number('Wie hoch reicht die 6,40 m lange Leiter?', 'm', 6.4 * Math.sin(radians(32)), 2,
-        ['Die Höhe bildet die Gegenkathete zu 32°.', 'Multipliziert sin(32°) mit 6,40 m. Rechnet im Gradmodus.'],
-        '6,40 m · sin(32°) ≈ 3,39 m. Damit bleibt der Haken außer Reichweite.'),
-      number('Der Haken hängt 3,80 m hoch. Wie lang muss eine Leiter mindestens sein, um ihn bei 32° zu erreichen?', 'm', 3.8 / Math.sin(radians(32)), 2,
-        ['Jetzt ist die Gegenkathete bekannt und die Hypotenuse gesucht.', 'Teilt 3,80 m durch sin(32°).'],
-        '3,80 m ÷ sin(32°) ≈ 7,17 m.'),
-      choice('Welche verfügbare Leiter erreicht bei 32° den Haken?',
-        ['7,00 m', '7,20 m'], 1, ['Vergleicht die Längen mit eurer berechneten Mindestlänge.'],
-        'Die 7,20-m-Leiter reicht. Der Stern ist frei.')
-    ]
+    label: 'Der Stern am Backhaus', minutes: '7–9 Min.', token: ['Stern', '6'],
+    story: 'Die Sternmarke hängt am Giebel des Backhauses. Der Bäcker leiht euch seine ausziehbare Leiter. Marmaduke übernimmt die Aufsicht und bekommt zur Sicherheit ein Zimtsternchen für den Boden.',
+    reference: 'Teleskopleiter am Giebel', diagram: 'triangle',
+    drawing: { angle: 32, horizontal: 'Boden', vertical: 'Höhe', hypotenuse: 'Leiter' },
+    caption: 'Der Leiterfuß wird so verschoben, dass der Winkel zum waagerechten Boden immer 32° beträgt. Skizze schematisch.',
+    note: 'Markiert in der Skizze die Höhe und die schräge Leiterlänge. Haltet fest, wie ihr die Mindestlänge in ganze Rasten umrechnet.',
+    puzzle: {
+      type: 'number',
+      title: 'Um wie viele Rasten müsst ihr die Leiter mindestens ausziehen?',
+      prompt: 'Die Leiter ist eingefahren 6,40 m lang. Jede Raste verlängert sie um 0,40 m. Bei 32° muss das obere Ende den Haken in 4,10 m Höhe erreichen oder überschreiten. Die Leiter hat fünf Rasten.',
+      inputLabel: 'Anzahl der Rasten',
+      value: Math.ceil((4.10 / Math.sin(radians(32)) - 6.40) / 0.40),
+      places: 0,
+      hints: ['Die Höhe ist die Gegenkathete zum 32°-Winkel. Die Leiterlänge ist die Hypotenuse.', 'Teilt 4,10 m durch sin(32°). Zieht von der nötigen Länge die eingefahrene Länge ab und teilt die Differenz durch 0,40 m.'],
+      explanation: 'Die Leiter muss mindestens etwa 7,74 m lang sein. Drei Rasten ergeben 7,60 m, vier Rasten ergeben 8,00 m. Erst mit vier Rasten erreicht die Leiter den Stern.'
+    }
   },
   {
-    label: 'Die Seilbahn', minutes: '7–9 Min.', token: ['Schneeflocke', '9'],
-    story: 'Eine Mini-Seilbahn soll die Schneeflockenmarke über den Weihnachtsmarkt bringen. Marmaduke bewacht die Landebahn und kann schon mal ausschließen, dass dort noch Kekse liegen.',
-    reference: 'Seil über dem Markt', diagram: 'triangle',
-    drawing: { angle: '37°', horizontal: 'Bodenabstand', vertical: 'Höhe', hypotenuse: '12,50 m' },
-    caption: 'Das straffe, gerade Seil ist 12,50 m lang und steigt vom unteren Befestigungspunkt aus um 37° gegenüber der Waagerechten. Der Zielmast steht senkrecht. Skizze schematisch.',
-    note: 'Schreibt ins Heft, warum der Bodenabstand kürzer als das Seil sein muss. Markiert beide Strecken in eurer Skizze.',
-    tasks: [
-      choice('Welche Rechnung liefert den waagerechten Abstand zwischen Start und Mast?',
-        ['12,50 m · sin(37°)', '12,50 m ÷ cos(37°)', '12,50 m · cos(37°)'],
-        2, ['Der Bodenabstand berührt den Winkel.', 'cos(37°) = Bodenabstand / Seillänge.'],
-        'Multipliziert die Hypotenuse mit dem Kosinus, um die Ankathete zu erhalten.'),
-      number('Berechnet den waagerechten Abstand.', 'm', 12.5 * Math.cos(radians(37)), 2,
-        ['Verwendet den Ausdruck aus der ersten Aufgabe.', 'Multipliziert 12,50 m mit cos(37°) im Gradmodus.'],
-        'Der Mast steht rund 9,98 m waagerecht vom Start entfernt.'),
-      choice('Der Bereich bis zur Markierung muss mindestens so lang sein wie der Bodenabstand. Welche Markierung ist die kürzere passende?',
-        ['9,90 m', '10,10 m'], 1,
-        ['Prüft, welche Markierung hinter dem Mast liegt.'],
-        '9,90 m reichen nicht. Die 10,10-m-Markierung liegt hinter dem Mast.'),
-      number('Auf dem engen Nebenplatz steht der Mast 8,50 m waagerecht vom Start entfernt. Wie lang muss das Seil bei demselben Winkel sein?', 'm', 8.5 / Math.cos(radians(37)), 2,
-        ['Diesmal kennt ihr die Ankathete. Die Hypotenuse fehlt.', 'Teilt 8,50 m durch cos(37°).'],
-        'Die Seillänge beträgt rund 10,64 m.')
-    ]
+    label: 'Die Plätzchen-Seilbahn', minutes: '7–9 Min.', token: ['Schneeflocke', '9'],
+    story: 'In der Plätzchenkiste steckt die Schneeflockenmarke. Der Motor befördert sie vom Backhaus über einen Zwischenmast zum Markt. Marmaduke möchte sich schon mal an den richtigen Stand setzen.',
+    reference: 'Seilbahnplan', diagram: 'cable',
+    caption: 'Beide Seile führen in dieselbe waagerechte Richtung. Das erste steigt um 37°, das zweite fällt um 46°. Die Winkel sind jeweils zur Waagerechten gemessen. Skizze schematisch.',
+    note: 'Zeichnet unter jedes Seil seine waagerechte Projektion. In der Rechnung sollten beide Teilstrecken und der gesamte Bodenabstand zu erkennen sein.',
+    puzzle: {
+      type: 'choice',
+      title: 'Bei welchem Weihnachtsmarktstand kommt die Kiste an?',
+      prompt: 'Das erste Seil ist 12,50 m lang, das zweite 9,60 m. Der gesuchte Stand liegt senkrecht unter dem Ende des zweiten Seils. Die Angaben auf den Standschildern sind die waagerechten Entfernungen vom Startpunkt.',
+      options: ['Spekulatius · 15,0 bis 15,5 m', 'Lebkuchen · 17,0 bis 17,5 m', 'Vanillekipferl · 16,5 bis 17,0 m', 'Zimtsterne · 16,0 bis 16,5 m'],
+      correct: 2,
+      hints: ['Beim ersten und beim zweiten Seil ist die Seillänge die Hypotenuse. Gesucht ist jeweils die waagerechte Ankathete.', 'Berechnet 12,50 · cos(37°) und 9,60 · cos(46°). Addiert die waagerechten Teilstrecken.'],
+      explanation: 'Der gesamte Bodenabstand beträgt 12,50 m · cos(37°) + 9,60 m · cos(46°) ≈ 16,65 m. Die Kiste kommt bei den Vanillekipferln an.'
+    }
   },
   {
-    label: 'Die Rutschrampe', minutes: '8–10 Min.', token: ['Geschenk', '2'],
-    story: 'Die Geschenkmarke steckt auf der Laderampe fest. Bei mehr als 20° rutschen die Pakete zurück. Marmaduke ruft das „Rückholservice“. Der Weihnachtsmann nennt es „noch mal rechnen“.',
+    label: 'Die Geschenkrampe', minutes: '7–9 Min.', token: ['Geschenk', '2'],
+    story: 'Die Geschenkmarke steckt in einem Sack auf der Rampe. Der Weihnachtsmann will sie abrutschen lassen. Zu flach bleibt der Sack liegen, zu steil landet er im Punsch. Marmaduke macht einen Schritt zurück.',
     reference: 'Rampe am Depot', diagram: 'triangle',
-    drawing: { angle: 'α', horizontal: '4,50 m', vertical: '1,80 m', hypotenuse: 'Rampe' },
-    caption: 'Die Rampe überwindet 1,80 m senkrechte Höhe auf 4,50 m waagerechter Strecke. Skizze schematisch.',
-    note: 'Stellt die Formel für den Winkel auf und erklärt im Team, was mit α passiert, wenn bei gleicher Höhe der waagerechte Abstand wächst.',
-    tasks: [
-      choice('Mit welcher Rechnung ermittelt ihr den Neigungswinkel α?',
-        ['tan⁻¹(1,80 / 4,50)', 'tan(1,80 / 4,50)', 'tan⁻¹(4,50 / 1,80)'],
-        0, ['Die beiden gegebenen Strecken sind die Katheten.', 'Berechnet GK/AK. Die Umkehrfunktion tan⁻¹ liefert aus dem Verhältnis den Winkel.'],
-        'α = tan⁻¹(Gegenkathete / Ankathete).'),
-      number('Wie groß ist die aktuelle Neigung?', '°', degrees(Math.atan(1.8 / 4.5)), 1,
-        ['Bildet zuerst das Verhältnis 1,80 / 4,50 = 0,4.', 'Verwendet tan⁻¹(0,4) und den Gradmodus.'],
-        'Die alte Rampe liegt bei etwa 21,8° und überschreitet die Grenze von 20°.'),
-      number('Wie lang muss die waagerechte Strecke bei 20° und 1,80 m Höhe sein?', 'm', 1.8 / Math.tan(radians(20)), 2,
-        ['Setzt 20° und 1,80 m in die Tangensgleichung ein.', 'Löst tan(20°) = 1,80 m / Strecke nach der Strecke auf.'],
-        '1,80 m ÷ tan(20°) ≈ 4,95 m. Jede längere waagerechte Strecke macht die Rampe flacher.'),
-      choice('Wählt den kürzesten passenden Bauplatz. Zur Auswahl stehen drei waagerechte Strecken.',
-        ['4,90 m', '5,00 m', '5,20 m'],
-        1, ['Vergleicht alle drei Angebote mit der berechneten Grenze.'],
-        '5,00 m sind die kürzeste verfügbare Strecke, die ausreicht.')
-    ]
+    drawing: { angle: 20, angleLabel: 'α', horizontal: 'Abstand', vertical: '1,80 m', hypotenuse: 'Rampe' },
+    caption: 'Die Höhe bleibt bei 1,80 m. Die Bodenmarken geben jeweils den waagerechten Abstand zur senkrechten Depotwand an. Skizze schematisch.',
+    note: 'Haltet fest, wie sich der waagerechte Abstand auf die Neigung auswirkt. Für eure Entscheidung könnt ihr Neigungswinkel oder die beiden Grenzabstände berechnen.',
+    puzzle: {
+      type: 'choice',
+      title: 'An welcher Bodenmarke muss der Fuß der Rampe stehen?',
+      prompt: 'Für eine sichere Rutschpartie darf der Winkel zur Waagerechten höchstens 20° betragen. Unter 17° bleibt der Sack liegen. Drei Bodenmarken stehen zur Auswahl.',
+      options: ['Zuckerstange · 4,50 m', 'Pfefferkuchen · 5,00 m', 'Tannenzweig · 6,10 m'],
+      correct: 1,
+      hints: ['Die Höhe und jede waagerechte Strecke bilden die beiden Katheten. Der Winkel liegt am Rampenfuß.', 'Der Winkel für einen Abstand a ist tan⁻¹(1,80/a). Rechnet in Grad und sucht einen Winkel von 17° bis 20°.'],
+      explanation: 'Die Neigungen liegen bei etwa 21,8°, 19,8° und 16,4°. Nur an der Pfefferkuchenmarke liegt die Rampe im zulässigen Winkelbereich.'
+    }
   },
   {
-    label: 'Der Tannenbaum', minutes: '9–11 Min.', token: ['Kerze', '7'],
-    story: 'Am Tannenbaum blinkt die letzte Schlüsselmarke. Für die Abholung braucht der Weihnachtsmann die Höhe der Spitze. Marmaduke bietet an, den Baum zu schütteln. Der Weihnachtsmann schickt ihn zum zweiten Messpunkt.',
-    reference: 'Zwei Blickwinkel', diagram: 'tree',
-    caption: 'Beide Messpunkte liegen auf derselben ebenen Fläche wie der Stammfuß. Ihr peilt die Spitze jeweils von einer Augenhöhe von 1,40 m an. Die gezeichneten Dreiecke beginnen auf Augenhöhe. Skizze schematisch.',
-    note: 'Zeichnet eine Skizze für beide Messpunkte. Markiert, wo die 1,40 m in der Rechnung vorkommen. Nutzt die zweite Messung als Kontrolle der ersten.',
-    tasks: [
-      choice('Welches Modell liefert die gesamte Baumhöhe h am näheren Messpunkt A?',
-        ['h = 14 m · sin(34°) + 1,40 m', 'h = 14 m · tan(34°)', 'h = 14 m · tan(34°) + 1,40 m'],
-        2, ['14 m ist die waagerechte Entfernung zum Stamm. Der Winkel beginnt auf Augenhöhe.', 'Berechnet die Höhe über den Augen mit Tangens. Addiert dann die Augenhöhe.'],
-        'Die Gegenkathete reicht von Augenhöhe bis zur Spitze. Für die gesamte Höhe kommen 1,40 m dazu.'),
-      number('Bestimmt die Baumhöhe von Messpunkt A aus. Abstand 14 m, Höhenwinkel 34°.', 'm', 14 * Math.tan(radians(34)) + 1.4, 2,
-        ['Setzt die Werte von Messpunkt A in euer Modell ein.', 'Berechnet 14 · tan(34°) + 1,40.'],
-        'Mit Messpunkt A ergibt sich eine Baumhöhe von etwa 10,84 m.'),
-      number('Bestimmt die Baumhöhe von Messpunkt B aus. Abstand 21 m, Höhenwinkel 24°.', 'm', 21 * Math.tan(radians(24)) + 1.4, 2,
-        ['Die Augenhöhe bleibt bei Messpunkt B gleich.', 'Berechnet 21 · tan(24°) + 1,40.'],
-        'Mit Messpunkt B ergibt sich eine Baumhöhe von etwa 10,75 m.'),
-      choice('Bis zu 0,15 m Unterschied sind für die Abholung erlaubt. Passen die Messungen zusammen?',
-        ['Ja, der Unterschied ist kleiner als 0,15 m. Leicht gerundete Winkel können verschiedene Werte liefern.', 'Nein, beide Ergebnisse müssten auf den Zentimeter genau übereinstimmen.', 'Nein, die Abweichung beträgt mehr als einen Meter.'],
-        0, ['Zieht die kleinere Höhe von der größeren ab.', 'Prüft, ob die Differenz über oder unter 0,15 m liegt.'],
-        'Die Höhen liegen ungefähr 0,09 m auseinander und damit innerhalb der Toleranz.')
-    ]
+    label: 'Die Kerze im Tannenbaum', minutes: '9–11 Min.', token: ['Kerze', '7'],
+    story: 'Die Kerzenmarke hängt an der Tannenspitze. Der Weihnachtsmann leiht euch den Hubkorb und will eine Höhe fürs Bedienfeld. Marmaduke meldet „groß“. Zum Glück haben die Wichtel zwei Messungen hinterlassen.',
+    reference: 'Messzettel der Wichtel', diagram: 'tree',
+    caption: 'Messpunkt A: 14 m vom Stamm, Höhenwinkel 34°. Messpunkt B: 21 m vom Stamm, Höhenwinkel 24°. Beide Höhenwinkel wurden von 1,40 m über dem ebenen Boden gemessen. Skizze schematisch.',
+    note: 'Markiert in der Skizze den Unterschied zwischen der Höhe ab Augenhöhe und der Höhe ab Boden. Rundet erst den Wert für das Bedienfeld.',
+    puzzle: {
+      type: 'number',
+      title: 'Auf welche Höhe über dem Boden stellt ihr den Hubkorb ein?',
+      prompt: 'Die beiden Messungen liefern leicht unterschiedliche Schätzungen. Gebt für das Bedienfeld den Mittelwert der beiden geschätzten Baumhöhen ein.',
+      inputLabel: 'Höhe in m',
+      value: (14 * Math.tan(radians(34)) + 21 * Math.tan(radians(24))) / 2 + 1.40,
+      places: 2,
+      hints: ['Berechnet mit Tangens erst die Höhe über den Augen. Addiert für jede Baumhöhe anschließend 1,40 m.', 'Bildet den Mittelwert aus 14 · tan(34°) + 1,40 und 21 · tan(24°) + 1,40. Rundet zum Schluss.'],
+      explanation: 'Die beiden Baumhöhen betragen etwa 10,84 m und 10,75 m. Mit ungerundeten Zwischenwerten ergibt der Mittelwert rund 10,80 m. Der Hubkorb erreicht die Kerzenmarke.'
+    }
   },
   {
     label: 'Das Weihnachtsschloss', minutes: '5–7 Min.',
-    story: 'Der letzte Schlitten steht vor dem Depot. Auf dem Tor stehen fünf Verse, und darunter blinkt ein Zahlenfeld. Setzt die Marken in Versreihenfolge ein und prüft vorher noch den Startwinkel.',
-    reference: 'Gravur auf dem Depottor', diagram: 'code',
-    note: 'Tragt zuerst die gefundenen Symbole neben die passenden Verse ein. Vergleicht dann eure Reihenfolge und leitet den Code aus euren Marken ab.',
-    tasks: [
-      choice('Startprüfung. Die schräge Startschiene misst 10 m. Davon entfallen 8 m auf die Waagerechte. Welche Rechnung liefert den Startwinkel?',
-        ['sin⁻¹(8/10)', 'cos⁻¹(8/10)', 'tan⁻¹(8/10)'],
-        1, ['8 m sind die Ankathete, 10 m die Hypotenuse.', 'Wählt die Umkehrfunktion des Verhältnisses AK/H.'],
-        'Aus Ankathete und Hypotenuse liefert cos⁻¹ den Winkel.'),
-      number('Wie groß ist der Startwinkel?', '°', degrees(Math.acos(8 / 10)), 1,
-        ['Berechnet zuerst 8/10 = 0,8.', 'Gebt cos⁻¹(0,8) im Gradmodus ein.'],
-        'Der Startwinkel beträgt rund 36,9°.'),
-      {
-        title: 'Gebt den fünfstelligen Depotcode ein.',
-        type: 'code',
-        hints: ['Löst jeden Vers als eigenes Rätsel. Jede eurer Marken passt genau einmal.', 'Beginnt mit dem Zeichen, das vom Himmel fällt. Nehmt anschließend die Zahlen der Marken in Versreihenfolge.'],
-        explanation: 'Das Weihnachtsschloss springt auf.'
-      }
-    ]
+    story: 'Der Schlitten steht vor dem Geschenkedepot. Über dem Zahlenfeld hängen fünf leere Haken. Ordnet eure Schlüsselmarken von links nach rechts nach der Gravur. Marmaduke kann die Spannung kaum aushalten. Die Haken auch nicht.',
+    reference: 'Gravur am Geschenkedepot', diagram: 'code',
+    note: 'Zeichnet fünf Plätze nebeneinander und legt die Marken gedanklich hin. Prüft eure Anordnung gegen alle Hinweise, bevor ihr die Ziffern ablest.',
+    puzzle: {
+      type: 'code',
+      title: 'Welcher fünfstellige Code öffnet das Geschenkedepot?',
+      prompt: 'Lest die Ziffern der richtig geordneten Marken von links nach rechts.',
+      hints: ['Betrachtet zuerst Schneeflocke, Stern und Geschenk. Drei der Plätze lassen sich mit diesen Hinweisen eingrenzen.', 'Schneeflocke und Stern sind drei Plätze auseinander. Da das Geschenk rechts vom Stern und die Schneeflocke links von der Kerze stehen muss, bleiben für Schneeflocke und Stern nur Platz 1 und Platz 4.'],
+      explanation: 'Von links nach rechts hängen Schneeflocke, Kerze, Glocke, Stern und Geschenk. Das Weihnachtsschloss springt auf.'
+    }
   }
 ];
 
 const clues = [
-  ['Schneeflocke', 'Ich falle leise aus den Wolken. Auf deiner Zunge gibt es mich nur kurz.'],
-  ['Kerze', 'Ich werde beim Leuchten kleiner. Auf dem Adventskranz habe ich drei Schwestern.'],
-  ['Glocke', 'Ich habe einen Klöppel, aber keinen Mund. Wenn man mich schwingt, bin ich zu hören.'],
-  ['Stern', 'Meine Zacken leuchten ganz oben auf dem Baum.'],
-  ['Geschenk', 'Ich warte eingepackt unter dem Baum. Meine Schleife hält die Überraschung geheim.']
+  'Zwischen Schneeflocke und Stern hängen genau zwei Marken.',
+  'Die Kerze hängt direkt links neben der Glocke.',
+  'Die Glocke hängt links vom Stern.',
+  'Das Geschenk hängt rechts vom Stern.',
+  'Die Schneeflocke hängt links von der Kerze.'
 ];
-const depotCode = clues.map(([symbol]) =>
+const depotOrder = ['Schneeflocke', 'Kerze', 'Glocke', 'Stern', 'Geschenk'];
+const depotCode = depotOrder.map(symbol =>
   stations.find(station => station.token?.[0] === symbol).token[1]
 ).join('');
 
 const get = id => document.getElementById(id);
-const storageKey = 'marmaduke-weihnachtsmission-v1';
+const storageKey = 'marmaduke-weihnachtsmission-v2';
 const lastStation = stations.length - 1;
-const emptyProgress = () => ({ started: false, finished: false, station: 0, solved: stations.map(() => []) });
+const emptyProgress = () => ({ started: false, finished: false, station: 0, completed: 0 });
 
 function readProgress() {
   const clean = emptyProgress();
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey));
-    if (!saved || !Array.isArray(saved.solved) || !saved.started) return clean;
+    if (!saved || saved.started !== true || !Number.isInteger(saved.completed)) return clean;
     clean.started = true;
-    for (const [index, station] of stations.entries()) {
-      if (!Array.isArray(saved.solved[index])) break;
-      clean.solved[index] = [...new Set(saved.solved[index])].filter(
-        task => Number.isInteger(task) && task >= 0 && task < station.tasks.length
-      );
-      if (clean.solved[index].length < station.tasks.length) break;
-    }
-    const firstUnsolved = stations.findIndex((station, index) => station.tasks.length !== clean.solved[index].length);
-    const unlocked = firstUnsolved === -1 ? lastStation : firstUnsolved;
+    clean.completed = Math.min(Math.max(0, saved.completed), stations.length);
+    const unlocked = Math.min(clean.completed, lastStation);
     clean.station = Number.isInteger(saved.station) ? Math.min(Math.max(0, saved.station), unlocked) : unlocked;
-    clean.finished = Boolean(saved.finished) && firstUnsolved === -1;
+    clean.finished = saved.finished === true && clean.completed === stations.length;
     return clean;
   } catch {
     return clean;
@@ -484,19 +423,19 @@ function saveProgress() {
 }
 
 function solved(index) {
-  return progress.solved[index].length === stations[index].tasks.length;
+  return index < progress.completed;
 }
 
 function renderRoute() {
   const route = get('route');
   route.replaceChildren();
-  const tokens = stations.slice(0, lastStation).filter((_, index) => solved(index)).length;
+  const tokens = Math.min(progress.completed, lastStation);
   get('progress').textContent = tokens + ' von 5 Schlüsselmarken gefunden';
   stations.forEach((station, index) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'route';
-    const allowed = index === 0 || solved(index - 1);
+    const allowed = index <= progress.completed;
     const completed = solved(index);
     button.disabled = !progress.started || !allowed;
     button.dataset.done = completed;
@@ -515,14 +454,12 @@ function renderRoute() {
 function updateGate() {
   const index = progress.station;
   const station = stations[index];
-  const count = progress.solved[index].length;
   const complete = solved(index);
-  get('gate').textContent = count + ' von ' + station.tasks.length + ' Aufgaben gelöst';
   const reward = get('reward');
   reward.hidden = !complete;
   reward.textContent = station.token
     ? 'Schlüsselmarke gefunden · ' + station.token.join(' = ')
-    : 'Alle Prüfungen bestanden. Das Depot ist offen.';
+    : 'Das Depot ist offen.';
   get('advance').disabled = !complete;
   get('advance').textContent = index === lastStation ? 'Mission abschließen →' : 'Zur nächsten Station →';
 }
@@ -549,42 +486,40 @@ function render(focus = false) {
   get('station-title').textContent = station.label;
   get('story').textContent = station.story;
   get('scene-title').textContent = station.reference;
-  get('notebook').innerHTML = '<h2 id="notebook-title">Ins Heft</h2><p>' + station.note + '</p>';
+  get('notebook').innerHTML = '<h2 id="notebook-title">Für euren Lösungsweg</h2><p>' + station.note + '</p>';
   renderScene(station);
-  get('tasks').replaceChildren(...station.tasks.map((task, position) => taskForm(task, index, position)));
+  get('puzzle').replaceChildren(puzzleForm(station.puzzle, index));
   updateGate();
   if (focus) get('station-title').focus();
 }
 
-function taskForm(task, stationIndex, taskIndex) {
+function puzzleForm(puzzle, stationIndex) {
   const form = document.createElement('form');
   form.className = 'task';
-  const id = 'answer-' + taskIndex;
-  const isChoice = task.type === 'choice';
-  const isCode = task.type === 'code';
+  const isChoice = puzzle.type === 'choice';
+  const isCode = puzzle.type === 'code';
   let answers;
 
   if (isChoice) {
-    answers = '<div class="choices">' + task.options.map((label, index) =>
+    answers = '<div class="choices">' + puzzle.options.map((label, index) =>
       '<label class="choice"><input type="radio" name="answer" value="' + index + '"><span>' + label + '</span></label>'
     ).join('') + '</div>';
   } else {
-    const label = isCode ? 'Fünf Ziffern' : 'Ergebnis' + (task.unit ? ' in ' + task.unit : '');
-    const mode = isCode ? 'numeric' : 'decimal';
+    const label = isCode ? 'Fünf Ziffern' : puzzle.inputLabel;
+    const mode = isCode || puzzle.places === 0 ? 'numeric' : 'decimal';
     const length = isCode ? 5 : 20;
-    answers = '<div class="answer-row"><label for="' + id + '">' + label +
-      '<input id="' + id + '" name="answer" type="text" inputmode="' + mode + '" maxlength="' +
+    answers = '<div class="answer-row"><label for="puzzle-answer">' + label +
+      '<input id="puzzle-answer" name="answer" type="text" inputmode="' + mode + '" maxlength="' +
       length + '" autocomplete="off" spellcheck="false"></label></div>';
   }
 
-  const rounding = task.type === 'number' ? 'Rundet auf ' + task.places + (task.places === 1 ? ' Nachkommastelle.' : ' Nachkommastellen.') : '';
-  const instructions = [task.prompt, rounding].filter(Boolean).join(' ');
-  form.innerHTML = '<fieldset><legend><span class="task-num">' + (taskIndex + 1) + '.</span> ' +
-    task.title + '</legend>' + (instructions ? '<p class="small">' + instructions + '</p>' : '') + answers +
+  const rounding = puzzle.places > 0 ? ' Rundet auf ' + puzzle.places + ' Nachkommastellen.' : '';
+  form.innerHTML = '<fieldset><legend>' + puzzle.title + '</legend><p>' +
+    puzzle.prompt + rounding + '</p>' + answers +
     '</fieldset><div class="answer-row"><button type="submit" class="secondary">Prüfen</button></div>' +
     '<p class="feedback" role="status" tabindex="-1"></p><details><summary>Tipp anzeigen</summary><p>' +
-    task.hints[0] + '</p>' + (task.hints[1]
-      ? '<details><summary>Rechenhilfe anzeigen</summary><p>' + task.hints[1] + '</p></details>' : '') + '</details>';
+    puzzle.hints[0] + '</p><details><summary>' + (isCode ? 'Weiteren Tipp' : 'Rechenhilfe') +
+    ' anzeigen</summary><p>' + puzzle.hints[1] + '</p></details></details>';
 
   const feedback = form.querySelector('.feedback');
   const submit = form.querySelector('button');
@@ -592,36 +527,31 @@ function taskForm(task, stationIndex, taskIndex) {
 
   function markSolved() {
     if (isChoice) {
-      form.querySelector('[value="' + task.correct + '"]').checked = true;
+      form.querySelector('[value="' + puzzle.correct + '"]').checked = true;
     } else {
-      form.elements.answer.value = isCode ? depotCode : format(task.value, task.places);
+      form.elements.answer.value = isCode ? depotCode : format(puzzle.value, puzzle.places);
     }
     form.dataset.solved = 'true';
     fieldset.disabled = true;
     submit.disabled = true;
     submit.textContent = '✓ Gelöst';
     feedback.classList.add('ok');
-    feedback.textContent = task.explanation;
+    feedback.textContent = puzzle.explanation;
     form.querySelector('details').hidden = true;
   }
 
-  if (progress.solved[stationIndex].includes(taskIndex)) markSolved();
+  if (solved(stationIndex)) markSolved();
 
   form.addEventListener('submit', event => {
     event.preventDefault();
-    if (progress.solved[stationIndex].includes(taskIndex)) return;
-    if (isCode && stations[stationIndex].tasks.slice(0, taskIndex).some((_, index) =>
-      !progress.solved[stationIndex].includes(index))) {
-      feedback.textContent = 'Schließt zuerst beide Aufgaben zur Startprüfung ab.';
-      return;
-    }
+    if (stationIndex !== progress.completed) return;
     const raw = form.elements.answer.value.trim();
-    const result = checkAnswer(task, raw);
+    const result = checkAnswer(puzzle, raw);
     if (result) {
       feedback.textContent = result;
       return;
     }
-    progress.solved[stationIndex].push(taskIndex);
+    progress.completed++;
     saveProgress();
     markSolved();
     renderRoute();
@@ -631,29 +561,32 @@ function taskForm(task, stationIndex, taskIndex) {
   return form;
 }
 
-function checkAnswer(task, raw) {
-  if (!raw) return task.type === 'choice' ? 'Wählt zuerst eine Antwort.' : 'Gebt zuerst eine Zahl ein.';
-  if (task.type === 'choice') {
-    return raw === String(task.correct) ? '' : 'Prüft die Seiten am markierten Winkel und versucht es erneut.';
+function checkAnswer(puzzle, raw) {
+  if (!raw) return puzzle.type === 'choice' ? 'Wählt zuerst eine Antwort.' : 'Gebt zuerst eine Zahl ein.';
+  if (puzzle.type === 'choice') {
+    return raw === String(puzzle.correct) ? '' : 'Diese Auswahl öffnet die Station noch nicht. Vergleicht sie mit den Angaben im Rätsel.';
   }
-  if (task.type === 'code') {
+  if (puzzle.type === 'code') {
     if (!/^\d{5}$/.test(raw)) return 'Der Code besteht aus genau fünf Ziffern.';
-    return raw === depotCode ? '' : 'Prüft, welche Marke zu jedem Vers passt und in welcher Reihenfolge die Verse stehen.';
+    return raw === depotCode ? '' : 'Prüft, ob eure Anordnung alle Hinweise auf der Gravur erfüllt.';
   }
   if (!/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(raw)) return 'Gebt nur die Zahl ein, zum Beispiel 3,25.';
   const entered = Number(raw.replace(',', '.'));
-  const rounded = Number(task.value.toFixed(task.places));
-  const tolerance = 0.5 * 10 ** -task.places;
-  return Math.abs(entered - rounded) < tolerance
-    ? ''
-    : 'Das Ergebnis passt noch nicht. Prüft den Rechenweg, den Gradmodus (DEG) und die Rundung.';
+  const rounded = Number(puzzle.value.toFixed(puzzle.places));
+  if (entered === rounded) return '';
+  if (puzzle.places === 0) {
+    return Number.isInteger(entered)
+      ? 'Prüft, ob eure Leiter den Haken erreicht und ob sie auch mit einer Raste weniger reichen würde.'
+      : 'Gebt eine ganze Anzahl an Rasten ein.';
+  }
+  return 'Das Ergebnis passt noch nicht. Prüft den Rechenweg, den Gradmodus (DEG) und die Rundung.';
 }
 
 function renderScene(station) {
   const scene = get('scene');
   if (station.diagram === 'code') {
-    scene.innerHTML = '<ol class="clues">' + clues.map(([, clue]) => '<li>' + clue + '</li>').join('') +
-      '</ol><h3 class="small" style="margin-top: 12px">Eure gefundenen Marken</h3><ul class="loot">' +
+    scene.innerHTML = '<ul class="clues">' + clues.map(clue => '<li>' + clue + '</li>').join('') +
+      '</ul><h3 class="small" style="margin-top: 12px">Eure gefundenen Marken</h3><ul class="loot">' +
       stations.slice(0, lastStation).filter((_, index) => solved(index)).map(({ token }) =>
         '<li>' + token.join(' = ') + '</li>'
       ).join('') + '</ul>';
@@ -691,9 +624,12 @@ function renderScene(station) {
     get('scale').addEventListener('input', update);
     update();
   } else if (ctx && station.diagram === 'triangle') {
-    const angle = parseInt(station.drawing.angle, 10) || degrees(Math.atan(1.8 / 4.5));
-    drawTriangle(ctx, station.drawing, 259, 259 * Math.tan(radians(angle)));
-  } else if (ctx) {
+    const drawing = station.drawing;
+    const labels = { ...drawing, angle: drawing.angleLabel ?? drawing.angle + '°' };
+    drawTriangle(ctx, labels, 259, 259 * Math.tan(radians(drawing.angle)));
+  } else if (ctx && station.diagram === 'cable') {
+    drawCable(ctx);
+  } else if (ctx && station.diagram === 'tree') {
     drawTree(ctx);
   }
 }
@@ -748,6 +684,32 @@ function drawTriangle(ctx, labels, run, rise) {
   text(ctx, labels.horizontal, (x + end) / 2, y + 24, sketch.ink, 'center');
   text(ctx, labels.vertical, end + 16, (y + top) / 2, sketch.teal);
   text(ctx, labels.hypotenuse, (x + end) / 2 - 12, (y + top) / 2 - 22, sketch.blue, 'center');
+}
+
+function drawCable(ctx) {
+  grid(ctx);
+  const start = [87, 225];
+  const mast = [287, 75];
+  const end = [420, 213];
+  line(ctx, [start, [mast[0], start[1]], mast, [465, mast[1]]], sketch.guide, 2, [6, 5]);
+  line(ctx, [end, [end[0], mast[1]]], sketch.guide, 2, [6, 5]);
+  line(ctx, [start, mast], sketch.blue, 4);
+  line(ctx, [mast, end], sketch.teal, 4);
+  ctx.strokeStyle = sketch.amber;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(...start, 34, -radians(37), 0);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(...mast, 34, 0, radians(46));
+  ctx.stroke();
+  text(ctx, '37°', 134, 209, sketch.amber);
+  text(ctx, '46°', 333, 98, sketch.amber);
+  text(ctx, '12,50 m', 178, 126, sketch.blue, 'right');
+  text(ctx, '9,60 m', 404, 144, sketch.teal);
+  text(ctx, 'Start', start[0], 253, sketch.ink, 'center');
+  text(ctx, 'Zwischenmast', mast[0], 42, sketch.ink, 'center');
+  text(ctx, 'Ziel', end[0], 241, sketch.ink, 'center');
 }
 
 function drawTree(ctx) {
